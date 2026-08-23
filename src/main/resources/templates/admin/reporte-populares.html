@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Productos Populares — SIGEDO</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-star-fill me-2 text-warning"></i>Productos mas Populares</h2>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reportes/graficos}">
+        <i class="bi bi-graph-up me-1"></i>Graficos
+      </a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reportes/historial}">
+        <i class="bi bi-clock-history me-1"></i>Historial
+      </a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin}">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="text-center py-5 text-muted" th:if="${#lists.isEmpty(populares)}">
+        <i class="bi bi-star" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-0">No hay datos suficientes para el reporte.</p>
+      </div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(populares)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>En pedidos</th><th>% Popularidad</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="p, i : ${populares}">
+              <td style="font-size:1.25rem;">
+                <span th:if="${i.index == 0}">🥇</span>
+                <span th:if="${i.index == 1}">🥈</span>
+                <span th:if="${i.index == 2}">🥉</span>
+                <span th:if="${i.index > 2}" class="text-muted" th:text="${i.index + 1}"></span>
+              </td>
+              <td><strong th:text="${p.NOMBRE}"></strong></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="height:8px; max-width:120px;">
+                    <div class="progress-bar" style="background:var(--brand);"
+                         th:style="'width:' + ${p.PCT_POPULARIDAD} + '%'"></div>
+                  </div>
+                  <span th:text="${p.TOTAL_VENDIDO}"></span>
+                </div>
+              </td>
+              <td th:text="${p.EN_PEDIDOS}"></td>
+              <td>
+                <strong style="color:var(--brand); font-size:.95rem;"
+                        th:text="${p.PCT_POPULARIDAD} + '%'"></strong>
+                <span class="text-muted" style="font-size:.78rem;"> del total</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

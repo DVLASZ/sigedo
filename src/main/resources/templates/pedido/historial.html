@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Mis Pedidos — SIGEDO</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-bag-check me-2 text-primary"></i>Mis Pedidos</h2>
+    <a class="btn btn-primary btn-sm" th:href="@{/pedidos/nuevo}">
+      <i class="bi bi-plus-circle me-1"></i>Nuevo pedido
+    </a>
+  </div>
+
+  <!-- Flash messages -->
+  <div class="alert alert-success alert-dismissible fade show" th:if="${ok}" role="alert">
+    <i class="bi bi-check-circle me-2"></i><span th:text="${ok}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert">
+    <i class="bi bi-exclamation-circle me-2"></i><span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Info de flujo actualizado (sin "admin confirma") -->
+  <div class="alert alert-primary d-flex align-items-center gap-2 mb-4 py-2" style="font-size:.84rem;">
+    <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+    <div>
+      <strong>¿Cómo funciona?</strong>
+      &nbsp;
+      <span class="badge bg-primary">1</span> Realiza tu pedido
+      <i class="bi bi-arrow-right mx-1"></i>
+      <span class="badge bg-primary">2</span> Registra tu pago (se confirma automáticamente)
+      <i class="bi bi-arrow-right mx-1"></i>
+      <span class="badge bg-primary">3</span> Un repartidor recoge y entrega
+    </div>
+  </div>
+
+  <!-- Estado vacio -->
+  <div class="text-center py-5 text-muted" th:if="${#lists.isEmpty(pedidos)}">
+    <i class="bi bi-bag" style="font-size:3rem;"></i>
+    <p class="mt-2 mb-3">Aún no tienes pedidos.</p>
+    <a class="btn btn-primary" th:href="@{/pedidos/nuevo}">
+      <i class="bi bi-plus-circle me-1"></i>Hacer tu primer pedido
+    </a>
+  </div>
+
+  <!-- Tabla de pedidos -->
+  <div class="card" th:unless="${#lists.isEmpty(pedidos)}">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#Pedido</th>
+              <th>Fecha</th>
+              <th>Estado pedido</th>
+              <th>Pago</th>
+              <th>Total</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${pedidos}">
+              <td><strong th:text="${p.idPedido}"></strong></td>
+              <td th:text="${#temporals.format(p.fechaSolicitud,'dd/MM/yyyy')}"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="'badge-' + ${#strings.toLowerCase(p.pedEstado)}"
+                      th:text="${p.pedEstado}"></span>
+              </td>
+              <td>
+                <!-- Pago ya confirmado -->
+                <span class="badge badge-entregado"
+                      th:if="${p.estadoPago == 'PAGADO'}">
+                  <i class="bi bi-check-circle me-1"></i>Pagado
+                </span>
+                <!-- Sin pago aún -->
+                <span class="badge badge-recibido"
+                      th:if="${p.estadoPago != 'PAGADO'}">
+                  <i class="bi bi-clock me-1"></i>Pendiente
+                </span>
+              </td>
+              <td>
+                <strong th:text="${'$' + #numbers.formatDecimal(p.valorTotal,1,'COMMA',2,'POINT')}"></strong>
+              </td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  <a class="btn btn-outline-primary btn-sm"
+                     th:href="@{/pedidos/{id}(id=${p.idPedido})}">
+                    <i class="bi bi-eye me-1"></i>Detalle
+                  </a>
+                  <a class="btn btn-success btn-sm"
+                     th:if="${p.pedEstado == 'RECIBIDO' and p.estadoPago != 'PAGADO'}"
+                     th:href="@{/pedidos/{id}/pago(id=${p.idPedido})}">
+                    <i class="bi bi-credit-card me-1"></i>Pagar
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

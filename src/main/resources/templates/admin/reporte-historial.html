@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Historial Clientes — SIGEDO</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-clock-history me-2 text-primary"></i>Historial de Clientes</h2>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reportes/graficos}">
+        <i class="bi bi-graph-up me-1"></i>Graficos
+      </a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reportes/populares}">
+        <i class="bi bi-star me-1"></i>Populares
+      </a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin}">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="text-center py-5 text-muted" th:if="${#lists.isEmpty(historial)}">
+        <i class="bi bi-inbox" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-0">No hay datos en el historial.</p>
+      </div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(historial)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Cliente</th><th>#Pedido</th><th>Fecha</th><th>Estado</th><th>Total</th><th>Productos</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="h : ${historial}">
+              <td><strong th:text="${h.CLIENTE}"></strong></td>
+              <td th:text="${h.ID_PEDIDO}"></td>
+              <td th:text="${#dates.format(h.FECHA_SOLICITUD,'dd/MM/yyyy')}"></td>
+              <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(h.PED_ESTADO)}" th:text="${h.PED_ESTADO}"></span></td>
+              <td><strong th:text="${'$' + #numbers.formatDecimal(h.VALOR_TOTAL,1,'COMMA',2,'POINT')}"></strong></td>
+              <td class="text-muted" style="font-size:.82rem; max-width:260px;" th:text="${h.PRODUCTOS}"></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr style="background:#eef2ff;">
+              <td colspan="4" class="text-end fw-bold pe-3 py-3">Total acumulado de todos los pedidos</td>
+              <td colspan="2" class="py-3">
+                <strong style="color:var(--brand); font-size:1.1rem;"
+                        th:text="${'$' + #numbers.formatDecimal(totalGeneral ?: 0,1,'COMMA',2,'POINT')}"></strong>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

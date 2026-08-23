@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard — SIGEDO</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h2>
+    <span class="text-muted" style="font-size:.88rem;">
+      Bienvenido, <strong th:text="${session.usuario.nombreActor}"></strong>
+    </span>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+      <div class="stat-card stat-indigo">
+        <div class="stat-num" th:text="${totalClientes}">0</div>
+        <div class="stat-lbl"><i class="bi bi-people me-1"></i>Clientes registrados</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <div class="stat-card stat-green">
+        <div class="stat-num" th:text="${totalRepartidores}">0</div>
+        <div class="stat-lbl"><i class="bi bi-person-badge me-1"></i>Repartidores activos</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <div class="stat-card stat-amber">
+        <div class="stat-num" th:text="${#lists.size(pendientes)}">0</div>
+        <div class="stat-lbl"><i class="bi bi-clock me-1"></i>Entregas pendientes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acciones rapidas -->
+  <div class="d-flex gap-2 flex-wrap mb-4">
+    <a class="btn btn-primary" th:href="@{/admin/entregas}">
+      <i class="bi bi-truck me-1"></i>Gestion de entregas
+    </a>
+    <a class="btn btn-outline-primary" th:href="@{/admin/productos/nuevo}">
+      <i class="bi bi-plus-circle me-1"></i>Nuevo producto
+    </a>
+    <a class="btn btn-outline-primary" th:href="@{/admin/repartidores/nuevo}">
+      <i class="bi bi-person-plus me-1"></i>Nuevo repartidor
+    </a>
+  </div>
+
+  <!-- Resumen repartidores -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-people-fill me-2 text-primary"></i>Estado de repartidores</div>
+    <div class="card-body p-0">
+      <div class="text-center py-4 text-muted" th:if="${#lists.isEmpty(resumenRepartidores)}">
+        <i class="bi bi-person-x" style="font-size:2rem;"></i>
+        <p class="mb-0 mt-2">No hay repartidores registrados.</p>
+      </div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(resumenRepartidores)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Repartidor</th><th>Vehiculo</th><th>Laboral</th>
+              <th>Operativo</th><th>Total</th><th>Entregadas</th><th>% Exito</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${resumenRepartidores}">
+              <td><strong th:text="${r.NOMBRE_REPARTIDOR}"></strong></td>
+              <td th:text="${r.TIPO_VEHICULO}"></td>
+              <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(r.ESTADO_LABORAL)}" th:text="${r.ESTADO_LABORAL}"></span></td>
+              <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(r.ESTADO_OPERATIVO)}" th:text="${r.ESTADO_OPERATIVO}"></span></td>
+              <td th:text="${r.TOTAL_ENTREGAS}"></td>
+              <td th:text="${r.ENTREGADAS}"></td>
+              <td><strong th:text="${r.PCT_EXITO + '%'}"></strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pedidos pendientes de asignacion -->
+  <div class="card" th:unless="${#lists.isEmpty(pendientes)}">
+    <div class="card-header"><i class="bi bi-exclamation-circle me-2 text-warning"></i>Pendientes de asignacion</div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>#Entrega</th><th>Pedido</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="e : ${pendientes}">
+              <td th:text="${e.idEntrega}"></td>
+              <td><strong th:text="${'Pedido #' + e.idPedido}"></strong></td>
+              <td><span class="badge badge-pendiente" th:text="${e.entEstado}"></span></td>
+              <td>
+                <a class="btn btn-primary btn-sm" th:href="@{/admin/entregas/asignar}">
+                  <i class="bi bi-person-check me-1"></i>Asignar
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

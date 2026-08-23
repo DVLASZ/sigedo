@@ -1,0 +1,155 @@
+// ============================================================
+//  SIGEDO — FastDelivery S.A.
+//  Diagrama Relacional — Esquema PROYECTO_DELIVERY
+//  Pegar en: https://dbdiagram.io
+// ============================================================
+
+
+// ─────────────────────────────────────────────────────────────
+//  DOMINIO DINAMICO
+// ─────────────────────────────────────────────────────────────
+
+Table DOMINIO_TIPO_VEHICULO [note: 'Dominio dinamico — el admin gestiona los tipos en tiempo real'] {
+  tipo        varchar(20)  [pk, note: 'PK — valor textual unico']
+  descripcion varchar(100)
+  activo      varchar(1)   [default: 'S', note: "CHECK: 'S' | 'N'"]
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  ENTIDADES INDEPENDIENTES
+// ─────────────────────────────────────────────────────────────
+
+Table CLIENTE {
+  id_cliente     number(10)   [pk]
+  nombre         varchar(100) [not null]
+  telefono       varchar(20)
+  direccion      varchar(200)
+  correo         varchar(100) [unique, note: 'nullable — correo es opcional']
+  cli_estado     varchar(10)  [default: 'activo', note: "CHECK: 'activo' | 'inactivo'"]
+  fecha_registro date         [default: `SYSDATE`]
+}
+
+Table REPARTIDOR [note: 'tipo_vehiculo es FK dinamica a DOMINIO_TIPO_VEHICULO'] {
+  id_repartidor    number(10)  [pk]
+  nombre           varchar(100) [not null]
+  telefono         varchar(20)
+  estado_laboral   varchar(10)  [default: 'activo',     note: "CHECK: 'activo' | 'inactivo'"]
+  estado_operativo varchar(12)  [default: 'DISPONIBLE', note: "CHECK: 'DISPONIBLE' | 'OCUPADO'"]
+  tipo_vehiculo    varchar(20)  [ref: > DOMINIO_TIPO_VEHICULO.tipo, note: 'FK dinamica']
+  fecha_ingreso    date         [default: `SYSDATE`]
+}
+
+Table PRODUCTO {
+  id_producto     number(10)   [pk]
+  nombre          varchar(100) [not null, unique]
+  descripcion     varchar(255)
+  precio_unitario number(12,2) [not null, note: 'CHECK > 0']
+  disponibilidad  number(5)    [default: 0, note: 'CHECK >= 0']
+  stock_minimo    number(5)    [default: 5]
+  activo          varchar(1)   [default: 'S', note: "CHECK: 'S' | 'N' — lo pone TRG_STOCK_MINIMO"]
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  GENERALIZACION / ESPECIALIZACION
+//  CUENTA = supertype  |  CLIENTE y REPARTIDOR = subtypes
+// ─────────────────────────────────────────────────────────────
+
+Table CUENTA [note: 'Generalizacion. ck_cuenta_actor = EXCLUSIVIDAD. ck_cuenta_inclusividad = INCLUSIVIDAD'] {
+  id_cuenta     number(10)   [pk]
+  username      varchar(50)  [not null, unique]
+  contrasena    varchar(100) [not null]
+  rol           varchar(15)  [not null, note: "CHECK: 'CLIENTE' | 'ADMINISTRADOR' | 'REPARTIDOR'"]
+  id_cliente    number(10)   [ref: > CLIENTE.id_cliente,    note: 'null si no es CLIENTE']
+  id_repartidor number(10)   [ref: > REPARTIDOR.id_repartidor, note: 'null si no es REPARTIDOR']
+  activa        varchar(1)   [default: 'S', note: "CHECK: 'S' | 'N'"]
+
+  note: '''
+  EXCLUSIVIDAD  (ck_cuenta_actor):
+    id_cliente IS NULL OR id_repartidor IS NULL
+
+  INCLUSIVIDAD  (ck_cuenta_inclusividad):
+    rol=CLIENTE      → id_cliente NOT NULL
+    rol=REPARTIDOR   → id_repartidor NOT NULL
+    rol=ADMINISTRADOR → ambos NULL
+  '''
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  ENTIDADES DEPENDIENTES
+// ─────────────────────────────────────────────────────────────
+
+Table DIRECCION_ENTREGA {
+  id_direccion number(10)   [pk]
+  id_cliente   number(10)   [not null, ref: > CLIENTE.id_cliente]
+  calle        varchar(100) [not null]
+  barrio       varchar(50)
+  ciudad       varchar(50)  [not null]
+  departamento varchar(50)
+  referencia   varchar(255)
+  activa       varchar(1)   [default: 'S', note: "CHECK: 'S' | 'N'"]
+}
+
+Table PEDIDO [note: "Dominio estatico en ped_estado (CHECK IN)"] {
+  id_pedido       number(10)  [pk]
+  id_cliente      number(10)  [not null, ref: > CLIENTE.id_cliente]
+  ped_estado      varchar(15) [default: 'RECIBIDO', note: "CHECK: 'RECIBIDO' | 'EN_CAMINO' | 'ENTREGADO' | 'CANCELADO'"]
+  valor_total     number(12,2) [default: 0, note: 'calculado por TRG_PEDIDO_TOTAL']
+  valor_subtotal  number(12,2) [default: 0]
+  fecha_solicitud date         [default: `SYSDATE`]
+}
+
+Table PAGO [note: '1:1 con PEDIDO — UNIQUE en id_pedido'] {
+  id_pago     number(10)   [pk]
+  id_pedido   number(10)   [not null, unique, ref: - PEDIDO.id_pedido]
+  monto       number(12,2) [not null, note: 'CHECK > 0']
+  fecha_pago  date         [default: `SYSDATE`]
+  estado_pago varchar(10)  [default: 'PENDIENTE', note: "CHECK: 'PENDIENTE' | 'PAGADO' | 'RECHAZADO'"]
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  AGREGACION
+//  ENTREGA agrega PEDIDO + REPARTIDOR + DIRECCION_ENTREGA
+// ─────────────────────────────────────────────────────────────
+
+Table ENTREGA [note: 'AGREGACION: combina PEDIDO + REPARTIDOR + DIRECCION_ENTREGA'] {
+  id_entrega       number(10)   [pk]
+  id_pedido        number(10)   [not null, unique, ref: - PEDIDO.id_pedido, note: '1:1 con PEDIDO']
+  id_repartidor    number(10)   [ref: > REPARTIDOR.id_repartidor]
+  id_direccion     number(10)   [ref: > DIRECCION_ENTREGA.id_direccion]
+  ent_estado       varchar(12)  [default: 'PENDIENTE', note: "CHECK: 'PENDIENTE' | 'EN_CAMINO' | 'ENTREGADO' | 'CANCELADO'"]
+  observaciones    varchar(255)
+  intentos         number(2)    [default: 0, note: 'CHECK >= 0']
+  fecha_asignacion date         [default: `SYSDATE`]
+  fecha_entrega    date
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  N : M
+// ─────────────────────────────────────────────────────────────
+
+Table PEDIDO_PRODUCTO [note: 'Tabla intermedia N:M — precio_captura es historico'] {
+  id_pedido      number(10)   [pk, ref: > PEDIDO.id_pedido]
+  id_producto    number(10)   [pk, ref: > PRODUCTO.id_producto]
+  cantidad       number(5)    [not null, note: 'CHECK >= 1']
+  precio_captura number(12,2) [note: 'precio al momento del pedido — no cambia si el producto sube']
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  AUXILIAR — escrita solo por TRG_STOCK_MINIMO
+// ─────────────────────────────────────────────────────────────
+
+Table LOG_STOCK_ALERTA [note: 'Solo escribe TRG_STOCK_MINIMO. Spring la puede leer para panel de alertas.'] {
+  id_alerta       number(10)   [pk, increment]
+  id_producto     number(10)   [not null]
+  nombre_producto varchar(100)
+  disponibilidad  number(5)
+  stock_minimo    number(5)
+  nivel           varchar(20)  [note: "CHECK: 'CRITICO' | 'SIN_STOCK'"]
+  fecha_alerta    date         [default: `SYSDATE`]
+}

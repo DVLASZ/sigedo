@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Nuevo Pedido — SIGEDO</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-cart-plus me-2 text-primary"></i>Nuevo Pedido</h2>
+    <a class="btn btn-outline-secondary btn-sm" th:href="@{/catalogo}">
+      <i class="bi bi-grid me-1"></i>Ver catálogo
+    </a>
+  </div>
+
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+    <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+    <div>
+      Selecciona los productos e indica la cantidad deseada.
+      Los productos con cantidad <strong>0</strong> no se incluirán en el pedido.
+    </div>
+  </div>
+
+  <form th:action="@{/pedidos}" method="post" id="orderForm">
+
+    <div class="card mb-4">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle" id="orderTable">
+            <thead>
+              <tr>
+                <th style="width:44px;"></th>
+                <th>Producto</th>
+                <th>Descripción</th>
+                <th class="text-end">Precio unit.</th>
+                <th class="text-center">Stock</th>
+                <th class="text-center" style="width:130px;">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p : ${catalogo}"
+                  th:id="'row_' + ${p.idProducto}">
+                <td class="text-center">
+                  <div class="form-check d-flex justify-content-center mb-0">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           th:id="'chk_' + ${p.idProducto}"
+                           onclick="toggleRow(this)"
+                           style="width:1.15rem; height:1.15rem; cursor:pointer;">
+                  </div>
+                </td>
+                <td>
+                  <input type="hidden" name="idProducto" th:value="${p.idProducto}"/>
+                  <strong th:text="${p.nombre}"></strong>
+                </td>
+                <td class="text-muted" style="font-size:.84rem;" th:text="${p.descripcion}"></td>
+                <td class="text-end">
+                  <strong th:text="${'$' + #numbers.formatDecimal(p.precioUnitario,1,'NONE',2,'POINT')}"></strong>
+                </td>
+                <td class="text-center">
+                  <span class="badge"
+                        th:classappend="${p.disponibilidad <= 5} ? 'badge-en_camino' : 'badge-entregado'"
+                        th:text="${p.disponibilidad}"></span>
+                </td>
+                <td class="text-center">
+                  <input type="number"
+                         class="form-control form-control-sm text-center mx-auto"
+                         name="cantidad"
+                         value="0"
+                         min="0"
+                         th:max="${p.disponibilidad}"
+                         th:id="'qty_' + ${p.idProducto}"
+                         oninput="updateRow(this)"
+                         style="width:80px;"/>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end mb-3">
+      <a th:href="@{/pedidos/historial}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Cancelar
+      </a>
+      <button type="submit" class="btn btn-primary px-4">
+        <i class="bi bi-check-circle me-1"></i>Confirmar pedido
+      </button>
+    </div>
+
+  </form>
+
+  <script>
+    function contarSeleccionados() {
+      return [...document.querySelectorAll('input[name="cantidad"]')]
+              .filter(inp => parseInt(inp.value) > 0).length;
+    }
+
+    function actualizarContador() {
+      const total   = contarSeleccionados();
+      const badge   = document.getElementById('contadorBadge');
+      const btn     = document.getElementById('btnConfirmar');
+      badge.textContent = total + ' / 3 productos';
+      if (total >= 3) {
+        badge.className = 'badge bg-success ms-2 fs-6';
+        btn.disabled = false;
+      } else {
+        badge.className = 'badge bg-danger ms-2 fs-6';
+        btn.disabled = true;
+      }
+    }
+
+    function toggleRow(chk) {
+      const id  = chk.id.replace('chk_', '');
+      const qty = document.getElementById('qty_' + id);
+      const row = document.getElementById('row_' + id);
+      if (chk.checked) {
+        if (parseInt(qty.value) === 0) qty.value = 1;
+        row.classList.add('table-active');
+      } else {
+        qty.value = 0;
+        row.classList.remove('table-active');
+      }
+      actualizarContador();
+    }
+
+    function updateRow(qtyInput) {
+      const id  = qtyInput.id.replace('qty_', '');
+      const chk = document.getElementById('chk_' + id);
+      const row = document.getElementById('row_' + id);
+      if (parseInt(qtyInput.value) > 0) {
+        chk.checked = true;
+        row.classList.add('table-active');
+      } else {
+        chk.checked = false;
+        row.classList.remove('table-active');
+      }
+      actualizarContador();
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+      if (contarSeleccionados() < 3) {
+        e.preventDefault();
+        alert('Debes seleccionar mínimo 3 productos distintos.');
+      }
+    });
+
+    actualizarContador();
+  </script>
+
+</main>
+</body>
+</html>

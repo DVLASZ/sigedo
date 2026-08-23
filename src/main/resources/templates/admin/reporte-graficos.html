@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Graficos — SIGEDO Admin</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-graph-up me-2 text-primary"></i>Reportes Graficos</h2>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reportes/historial}">
+        <i class="bi bi-clock-history me-1"></i>Historial
+      </a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/reportes/populares}">
+        <i class="bi bi-star me-1"></i>Populares
+      </a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin}">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" th:if="${errorGraficos}" th:text="${errorGraficos}"></div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="stat-card stat-indigo">
+        <div class="stat-num" th:text="${pedidosSemana}">0</div>
+        <div class="stat-lbl"><i class="bi bi-receipt me-1"></i>Pedidos ultimos 7 dias</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-card stat-green">
+        <div class="stat-num" th:text="${totalSemanaFmt}">$0</div>
+        <div class="stat-lbl"><i class="bi bi-cash-stack me-1"></i>Ingresos ultimos 7 dias</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-card stat-amber">
+        <div class="stat-num" th:text="${ticketPromedio}">$0</div>
+        <div class="stat-lbl"><i class="bi bi-calculator me-1"></i>Ticket promedio por pedido</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graficos -->
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Pedidos e ingresos — ultimos 7 dias</div>
+        <div class="card-body">
+          <canvas id="chartSemana" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header"><i class="bi bi-star me-2 text-warning"></i>Top 5 productos mas vendidos</div>
+        <div class="card-body">
+          <canvas id="chartProductos" height="280"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos para Chart.js (dentro de main) -->
+  <script th:inline="javascript">
+  /*<![CDATA[*/
+  const ETIQUETAS   = [];
+  const NUM_PEDIDOS = [];
+  const TOT_VENTAS  = [];
+  /*[# th:each="d : ${semana}"]*/
+  ETIQUETAS.push(/*[[${d.ETIQUETA}]]*/ '');
+  NUM_PEDIDOS.push(/*[[${d.NUM_PEDIDOS}]]*/ 0);
+  TOT_VENTAS.push(/*[[${d.TOTAL_VENTAS}]]*/ 0);
+  /*[/]*/
+
+  const PROD_NOMBRES = [];
+  const PROD_VENTAS  = [];
+  /*[# th:each="p : ${topProductos}"]*/
+  PROD_NOMBRES.push(/*[[${p.NOMBRE}]]*/ '');
+  PROD_VENTAS.push(/*[[${p.TOTAL_VENDIDO}]]*/ 0);
+  /*[/]*/
+  /*]]>*/
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+  new Chart(document.getElementById('chartSemana'), {
+    type: 'bar',
+    data: {
+      labels: ETIQUETAS,
+      datasets: [
+        { type:'bar',  label:'Pedidos',      data:NUM_PEDIDOS, backgroundColor:'rgba(79,70,229,.75)',
+          borderColor:'rgba(79,70,229,1)', borderWidth:1, yAxisID:'yPedidos', borderRadius:6 },
+        { type:'line', label:'Ingresos ($)', data:TOT_VENTAS,  borderColor:'rgba(5,150,105,1)',
+          backgroundColor:'rgba(5,150,105,.08)', borderWidth:2.5, pointRadius:5,
+          pointBackgroundColor:'rgba(5,150,105,1)', fill:true, tension:.35, yAxisID:'yIngresos' }
+      ]
+    },
+    options: {
+      responsive:true, interaction:{mode:'index',intersect:false},
+      plugins:{ legend:{position:'top'},
+        tooltip:{ callbacks:{ label: ctx => ctx.dataset.label==='Ingresos ($)'
+          ? ' $'+ctx.parsed.y.toLocaleString('es-CO') : ' '+ctx.parsed.y+' pedido(s)' } } },
+      scales:{
+        yPedidos:{ type:'linear', position:'left', beginAtZero:true,
+          title:{display:true,text:'Pedidos'}, ticks:{stepSize:1,precision:0},
+          grid:{color:'rgba(0,0,0,.04)'} },
+        yIngresos:{ type:'linear', position:'right', beginAtZero:true,
+          title:{display:true,text:'Ingresos ($)'}, grid:{drawOnChartArea:false},
+          ticks:{ callback: v=>'$'+(v/1000).toFixed(0)+'K' } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartProductos'), {
+    type:'doughnut',
+    data:{ labels:PROD_NOMBRES, datasets:[{ data:PROD_VENTAS, borderWidth:2, hoverOffset:8,
+      backgroundColor:['rgba(79,70,229,.85)','rgba(5,150,105,.85)','rgba(217,119,6,.85)',
+                        'rgba(220,38,38,.85)','rgba(139,92,246,.85)'] }] },
+    options:{ responsive:true, plugins:{
+      legend:{position:'bottom',labels:{font:{size:12}}},
+      tooltip:{ callbacks:{ label: ctx=>' '+ctx.label+': '+ctx.parsed+' unidades' } }
+    }, cutout:'62%' }
+  });
+  </script>
+
+</main>
+</body>
+</html>

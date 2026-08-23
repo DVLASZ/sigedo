@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Entregas — SIGEDO Admin</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-truck me-2 text-primary"></i>Gestion de Entregas</h2>
+    <a class="btn btn-primary" th:href="@{/admin/entregas/asignar}">
+      <i class="bi bi-person-check me-1"></i>Asignar repartidor
+    </a>
+  </div>
+
+  <div class="alert alert-success d-flex gap-2 align-items-center" th:if="${ok}">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${ok}"></span>
+  </div>
+  <div class="alert alert-danger d-flex gap-2 align-items-center" th:if="${error}">
+    <i class="bi bi-exclamation-triangle-fill"></i><span th:text="${error}"></span>
+  </div>
+
+  <!-- Flujo simplificado -->
+  <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 mb-4" style="font-size:.84rem;">
+    <i class="bi bi-info-circle-fill"></i>
+    <strong>Flujo:</strong>
+    <span class="badge bg-secondary">① Cliente registra pago</span>
+    <i class="bi bi-arrow-right text-muted"></i>
+    <span class="badge bg-secondary">② Admin asigna repartidor</span>
+    <i class="bi bi-arrow-right text-muted"></i>
+    <span class="badge bg-secondary">③ Repartidor entrega</span>
+  </div>
+
+  <!-- Pedidos RECIBIDOS pendientes -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-clipboard-list me-2 text-warning"></i>Pedidos pendientes de asignar (RECIBIDO + pago confirmado)</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="text-center py-4 text-muted" th:if="${#lists.isEmpty(pendientes)}">
+        <i class="bi bi-check-circle" style="font-size:2rem; color:#059669;"></i>
+        <p class="mb-0 mt-2">No hay pedidos pendientes. ¡Todo al dia!</p>
+      </div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(pendientes)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Pedido</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="e : ${pendientes}">
+              <td><strong th:text="${'#' + e.idPedido}"></strong></td>
+              <td><span class="badge badge-recibido" th:text="${e.entEstado}"></span></td>
+              <td>
+                <div class="d-flex gap-2 flex-wrap">
+                  <a class="btn btn-outline-secondary btn-sm"
+                     th:href="@{/admin/pedidos/{id}(id=${e.idPedido})}">
+                    <i class="bi bi-eye me-1"></i>Ver detalle
+                  </a>
+                  <a class="btn btn-primary btn-sm"
+                     th:href="@{/admin/entregas/asignar(idPedido=${e.idPedido})}">
+                    <i class="bi bi-person-check me-1"></i>Asignar repartidor
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial de entregas -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-clock-history me-2 text-primary"></i>Historial de entregas asignadas</div>
+    <div class="card-body p-0">
+      <div class="text-center py-4 text-muted" th:if="${#lists.isEmpty(entregas)}">
+        <i class="bi bi-inbox" style="font-size:2rem;"></i>
+        <p class="mb-0 mt-2">No hay entregas asignadas aun.</p>
+      </div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(entregas)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>#</th><th>Pedido</th><th>Repartidor</th><th>Estado</th><th>F. Asignacion</th><th>F. Entrega</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="e : ${entregas}">
+              <td class="text-muted" th:text="${e.idEntrega}"></td>
+              <td><strong th:text="${'#' + e.idPedido}"></strong></td>
+              <td th:text="${e.nombreRepartidor != null ? e.nombreRepartidor : '—'}"></td>
+              <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(e.entEstado)}" th:text="${e.entEstado}"></span></td>
+              <td th:text="${e.fechaAsignacion != null} ? ${#temporals.format(e.fechaAsignacion,'dd/MM/yy')} : '—'"></td>
+              <td th:text="${e.fechaEntrega   != null} ? ${#temporals.format(e.fechaEntrega,   'dd/MM/yy')} : '—'"></td>
+              <td>
+                <a class="btn btn-outline-secondary btn-sm"
+                   th:href="@{/admin/pedidos/{id}(id=${e.idPedido})}">
+                  <i class="bi bi-eye me-1"></i>Ver detalle
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

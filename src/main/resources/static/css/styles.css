@@ -1,0 +1,152 @@
+/* ============================================================
+   SIGEDO — Custom overrides sobre Bootstrap 5
+   Bootstrap 5.3 se carga desde CDN en master.html
+   ============================================================ */
+
+/* ── Variables de marca ─────────────────────────────────── */
+:root {
+  --brand:      #4f46e5;
+  --brand-dark: #312e81;
+  --brand-nav:  #1e1b4b;
+  --success:    #059669;
+  --warning:    #d97706;
+  --danger:     #dc2626;
+}
+
+/* ── General ────────────────────────────────────────────── */
+body { background: #f1f5f9; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
+.main-content { padding: 2rem 1.75rem; }
+
+/* ── Navbar ─────────────────────────────────────────────── */
+.navbar { background: var(--brand-nav) !important; }
+.navbar .navbar-brand   { color: #fff !important; font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; }
+.navbar .nav-link       { color: rgba(255,255,255,.80) !important; font-size: .88rem; padding: .5rem .85rem !important; border-radius: .375rem; }
+.navbar .nav-link:hover,
+.navbar .nav-link.active { color: #fff !important; background: rgba(255,255,255,.1); }
+.navbar .btn-outline-light { border-color: rgba(255,255,255,.35); color: rgba(255,255,255,.85); font-size: .82rem; }
+.navbar .btn-outline-light:hover { background: rgba(255,255,255,.12); }
+.nav-user-text { color: rgba(255,255,255,.65); font-size: .8rem; }
+
+/* ── Cards ──────────────────────────────────────────────── */
+.card { border: none; border-radius: .875rem; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.07); }
+.card-header { background: #fff; border-bottom: 1px solid #e8edf2; border-radius: .875rem .875rem 0 0 !important; padding: 1rem 1.25rem .875rem; font-weight: 700; color: #1e293b; }
+
+/* ── Stat cards ─────────────────────────────────────────── */
+.stat-card { border-radius: .875rem; padding: 1.5rem 1.75rem; color: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.15); }
+.stat-card .stat-num { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.stat-card .stat-lbl { font-size: .82rem; opacity: .82; margin-top: .4rem; }
+.stat-indigo { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+.stat-green  { background: linear-gradient(135deg, #059669 0%, #0d9488 100%); }
+.stat-amber  { background: linear-gradient(135deg, #d97706 0%, #ea580c 100%); }
+.stat-sky    { background: linear-gradient(135deg, #0284c7 0%, #0891b2 100%); }
+
+/* ── Tablas ─────────────────────────────────────────────── */
+.table th {
+  background: #f8fafc; font-size: .78rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; color: #64748b;
+  border-bottom: 2px solid #e2e8f0 !important; white-space: nowrap;
+  padding: .75rem 1rem;
+}
+.table td { vertical-align: middle; font-size: .875rem; padding: .7rem 1rem; }
+.table-hover tbody tr:hover { background-color: #f0f4ff; }
+
+/* ── Badges de estado ────────────────────────────────────── */
+.badge { font-size: .73rem; font-weight: 700; padding: .3em .75em; border-radius: 999px; letter-spacing: .03em; }
+.badge-recibido   { background: #fef3c7; color: #78350f; }
+.badge-en_camino  { background: #dbeafe; color: #1e40af; }
+.badge-entregado  { background: #d1fae5; color: #064e3b; }
+.badge-cancelado  { background: #fee2e2; color: #7f1d1d; }
+.badge-disponible { background: #d1fae5; color: #064e3b; }
+.badge-ocupado    { background: #fef3c7; color: #78350f; }
+.badge-pagado     { background: #d1fae5; color: #064e3b; }
+.badge-pendiente  { background: #fef3c7; color: #78350f; }
+.badge-activo,
+.badge-s          { background: #d1fae5; color: #064e3b; }
+.badge-inactivo,
+.badge-n          { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+/* ── Alerts con borde izquierdo ──────────────────────────── */
+.alert { border-left: 4px solid; border-radius: .5rem; font-size: .875rem; }
+.alert-danger  { border-left-color: #dc2626; }
+.alert-success { border-left-color: #059669; }
+.alert-info    { border-left-color: #0284c7; }
+.alert-warning { border-left-color: #d97706; }
+
+/* ── Forms ──────────────────────────────────────────────── */
+.form-control:focus, .form-select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 .2rem rgba(79,70,229,.15);
+}
+.form-label { font-weight: 600; font-size: .875rem; color: #374151; margin-bottom: .35rem; }
+.form-max { max-width: 660px; }
+
+/* ── Page header ────────────────────────────────────────── */
+.page-hdr {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.75rem; flex-wrap: wrap; gap: .75rem;
+}
+.page-hdr h2 { font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 0; }
+
+/* ── Auth pages ─────────────────────────────────────────── */
+.auth-bg {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.auth-card {
+  background: #fff; border-radius: 1.25rem; padding: 2.5rem 2.25rem;
+  width: 100%; max-width: 460px;
+  box-shadow: 0 25px 60px rgba(0,0,0,.45);
+}
+.auth-brand { text-align: center; margin-bottom: 2rem; }
+.auth-brand .auth-icon { font-size: 3rem; display: block; margin-bottom: .6rem; }
+.auth-brand h1 { font-size: 1.75rem; font-weight: 900; color: #0f172a; margin: 0 0 .3rem; }
+.auth-brand p  { color: #64748b; font-size: .88rem; margin: 0; }
+.auth-footer   { text-align: center; margin-top: 1.5rem; font-size: .875rem; color: #64748b; }
+.auth-footer a { color: var(--brand); font-weight: 700; text-decoration: none; }
+.auth-footer a:hover { text-decoration: underline; }
+
+/* ── Catálogo de productos ───────────────────────────────── */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1.25rem;
+}
+.product-card {
+  background: #fff; border-radius: .875rem; padding: 1.35rem;
+  display: flex; flex-direction: column; gap: .5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.07);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(79,70,229,.18); }
+.product-card .product-card-icon {
+  width: 44px; height: 44px; border-radius: .625rem;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.35rem; color: var(--brand);
+  margin-bottom: .25rem;
+}
+.product-card .pname  { font-weight: 800; font-size: 1.02rem; color: #0f172a; }
+.product-card .pdesc  { font-size: .82rem; color: #64748b; flex: 1; min-height: 2rem; }
+.product-card .pprice { font-size: 1.45rem; font-weight: 900; color: var(--brand); }
+.product-card .pstock { font-size: .8rem; color: #64748b; }
+
+/* ── Tabla nuevo pedido (interactiva) ────────────────────── */
+.order-table tr.selected { background: #eef2ff; }
+.order-table tr.selected td { border-color: #c7d2fe !important; }
+/* Bootstrap table-active for selected order rows */
+#orderTable tbody tr.table-active { background: #eef2ff !important; }
+#orderTable tbody tr.table-active td { border-bottom-color: #c7d2fe; }
+
+/* ── Accordion dentro de tabla (repartidor) ──────────────── */
+.accordion-button { box-shadow: none !important; }
+.accordion-button:not(.collapsed) { background: transparent; }
+
+/* ── Footer ─────────────────────────────────────────────── */
+.site-footer {
+  background: var(--brand-nav); color: rgba(255,255,255,.45);
+  text-align: center; padding: 1.25rem 1rem; font-size: .8rem; margin-top: auto;
+}
+
+/* ── Utilidades ─────────────────────────────────────────── */
+.divider { height: 1px; background: #e2e8f0; margin: 1.5rem 0; }

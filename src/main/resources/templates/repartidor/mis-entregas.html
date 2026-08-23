@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Mis Entregas — SIGEDO</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-truck me-2 text-primary"></i>Mis Entregas</h2>
+    <span class="text-muted d-flex align-items-center gap-1" style="font-size:.88rem;">
+      <i class="bi bi-person-circle"></i>
+      <strong th:text="${session.usuario.nombreActor}"></strong>
+    </span>
+  </div>
+
+  <div class="alert alert-success alert-dismissible fade show" th:if="${ok}" role="alert">
+    <i class="bi bi-check-circle me-2"></i><span th:text="${ok}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert">
+    <i class="bi bi-exclamation-circle me-2"></i><span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Tarjetas resumen -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-indigo">
+        <div class="stat-num" th:text="${#lists.size(entregas)}">0</div>
+        <div class="stat-lbl"><i class="bi bi-list-check me-1"></i>Total asignadas</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-green">
+        <div class="stat-num" th:text="${#lists.size(entregas.?[entEstado == 'ENTREGADO'])}">0</div>
+        <div class="stat-lbl"><i class="bi bi-check-circle me-1"></i>Entregadas</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-amber">
+        <div class="stat-num" th:text="${#lists.size(entregas.?[entEstado == 'EN_CAMINO'])}">0</div>
+        <div class="stat-lbl"><i class="bi bi-arrow-right-circle me-1"></i>En camino</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="background:linear-gradient(135deg,#fee2e2 0%,#fecaca 100%); color:#7f1d1d;">
+        <div class="stat-num" th:text="${#lists.size(entregas.?[entEstado == 'CANCELADO'])}">0</div>
+        <div class="stat-lbl"><i class="bi bi-x-circle me-1"></i>No entregadas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado vacío -->
+  <div class="text-center py-5 text-muted" th:if="${#lists.isEmpty(entregas)}">
+    <i class="bi bi-check2-all" style="font-size:3rem; color:#22c55e;"></i>
+    <p class="mt-2 mb-0">No tienes entregas asignadas en este momento.</p>
+  </div>
+
+  <!-- Tabla de entregas -->
+  <div class="card" th:unless="${#lists.isEmpty(entregas)}">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pedido</th>
+              <th>Dirección</th>
+              <th>Estado</th>
+              <th class="text-center">Intentos</th>
+              <th>F. Asignación</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="e : ${entregas}">
+              <td class="text-muted" style="font-size:.84rem;" th:text="${e.idEntrega}"></td>
+              <td><strong th:text="${'Pedido #' + e.idPedido}"></strong></td>
+              <td style="max-width:200px; font-size:.84rem;"
+                  th:text="${e.direccionCompleta != null} ? ${e.direccionCompleta} : '—'"></td>
+              <td>
+                <span class="badge"
+                      th:classappend="'badge-' + ${#strings.toLowerCase(e.entEstado)}"
+                      th:text="${e.entEstado}"></span>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-secondary bg-opacity-10 text-secondary"
+                      th:text="${e.intentos}"></span>
+              </td>
+              <td style="font-size:.84rem;"
+                  th:text="${e.fechaAsignacion != null} ? ${#temporals.format(e.fechaAsignacion,'dd/MM/yyyy')} : '—'"></td>
+              <td>
+                <!-- Acciones disponibles solo para entregas EN_CAMINO -->
+                <div th:if="${e.entEstado == 'EN_CAMINO'}" class="d-flex flex-column gap-2">
+
+                  <!-- Marcar entregado -->
+                  <form th:action="@{/repartidor/entregas/{id}/entregar(id=${e.idEntrega})}" method="post">
+                    <button type="submit" class="btn btn-success btn-sm w-100"
+                            onclick="return confirm('¿Confirmas que el pedido fue entregado?')">
+                      <i class="bi bi-check-circle me-1"></i>Entregado
+                    </button>
+                  </form>
+
+                  <!-- Marcar fallido — acordeón Bootstrap -->
+                  <div class="accordion accordion-flush" th:id="'acc_' + ${e.idEntrega}">
+                    <div class="accordion-item border-0">
+                      <button class="btn btn-outline-danger btn-sm w-100 accordion-button collapsed p-2"
+                              style="font-size:.8rem;"
+                              type="button"
+                              data-bs-toggle="collapse"
+                              th:data-bs-target="'#fallo_' + ${e.idEntrega}"
+                              aria-expanded="false">
+                        <i class="bi bi-x-circle me-1"></i>No entregado
+                      </button>
+                      <div th:id="'fallo_' + ${e.idEntrega}" class="accordion-collapse collapse">
+                        <form th:action="@{/repartidor/entregas/{id}/fallido(id=${e.idEntrega})}"
+                              method="post"
+                              class="p-2 pt-1"
+                              onsubmit="return confirm('¿Confirmas que la entrega no pudo realizarse?')">
+                          <textarea name="observacion"
+                                    class="form-control form-control-sm mb-2"
+                                    placeholder="Motivo (ej: cliente ausente, dirección incorrecta...)"
+                                    rows="2"
+                                    required></textarea>
+                          <button type="submit" class="btn btn-danger btn-sm w-100">
+                            Confirmar fallo
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Estado final -->
+                <div th:if="${e.entEstado != 'EN_CAMINO'}" class="d-flex flex-column gap-1">
+                  <span th:if="${e.entEstado == 'ENTREGADO'}"
+                        class="badge badge-entregado">
+                    <i class="bi bi-check-circle me-1"></i>Completado
+                  </span>
+                  <span th:if="${e.entEstado == 'CANCELADO'}"
+                        class="badge" style="background:#fee2e2; color:#7f1d1d;">
+                    <i class="bi bi-x-circle me-1"></i>No entregado
+                  </span>
+                  <span th:if="${e.entEstado != 'ENTREGADO' and e.entEstado != 'CANCELADO'}"
+                        class="badge bg-secondary"
+                        th:text="${e.entEstado}"></span>
+                  <!-- Observaciones -->
+                  <div th:if="${e.observaciones != null and !#strings.isEmpty(e.observaciones)}"
+                       class="text-muted"
+                       style="font-size:.76rem; font-style:italic;"
+                       th:text="${e.observaciones}"></div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

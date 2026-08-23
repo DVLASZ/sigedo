@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Detalle Pedido — SIGEDO Admin</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-receipt me-2 text-primary"></i>Pedido <span th:text="${'#' + pedido.ID_PEDIDO}"></span></h2>
+    <a class="btn btn-outline-secondary" th:href="@{/admin/entregas}">
+      <i class="bi bi-arrow-left me-1"></i>Entregas
+    </a>
+  </div>
+
+  <!-- Fila superior: Pedido | Pago | Entrega -->
+  <div class="row g-3 mb-4">
+
+    <!-- Info pedido -->
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header"><i class="bi bi-receipt me-2 text-primary"></i>Pedido</div>
+        <div class="card-body">
+          <table class="table table-sm table-borderless mb-0">
+            <tr><td class="text-muted" style="width:90px;">Estado</td>
+                <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(pedido.PED_ESTADO)}" th:text="${pedido.PED_ESTADO}"></span></td></tr>
+            <tr><td class="text-muted">Cliente</td><td th:text="${pedido.NOMBRE_CLIENTE}"></td></tr>
+            <tr><td class="text-muted">Fecha</td><td th:text="${#dates.format(pedido.FECHA_SOLICITUD,'dd/MM/yyyy')}"></td></tr>
+            <tr><td class="text-muted">Subtotal</td><td th:text="${'$' + #numbers.formatDecimal(pedido.VALOR_SUBTOTAL ?: 0,1,'COMMA',2,'POINT')}"></td></tr>
+            <tr><td class="text-muted">Total</td>
+                <td><strong style="color:var(--brand); font-size:1.05rem;"
+                            th:text="${'$' + #numbers.formatDecimal(pedido.VALOR_TOTAL ?: 0,1,'COMMA',2,'POINT')}"></strong></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pago -->
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header"><i class="bi bi-credit-card me-2 text-success"></i>Pago</div>
+        <div class="card-body">
+          <div th:if="${pedido.ID_PAGO == null}" class="text-center py-2">
+            <span class="badge badge-cancelado fs-6">SIN PAGO</span>
+            <p class="text-muted small mt-2 mb-0">El cliente aun no ha registrado el pago.</p>
+          </div>
+          <table class="table table-sm table-borderless mb-0" th:unless="${pedido.ID_PAGO == null}">
+            <tr><td class="text-muted" style="width:90px;">Estado</td>
+                <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(pedido.ESTADO_PAGO)}" th:text="${pedido.ESTADO_PAGO}"></span></td></tr>
+            <tr><td class="text-muted">Monto</td><td th:text="${'$' + #numbers.formatDecimal(pedido.MONTO,1,'COMMA',2,'POINT')}"></td></tr>
+            <tr><td class="text-muted">Fecha</td><td th:text="${#dates.format(pedido.FECHA_PAGO,'dd/MM/yyyy')}"></td></tr>
+          </table>
+          <div th:if="${pedido.ID_PAGO != null and pedido.ESTADO_PAGO == 'PAGADO'}"
+               class="mt-2 d-flex align-items-center gap-2" style="color:#059669; font-size:.85rem; font-weight:600;">
+            <i class="bi bi-check-circle-fill"></i> Pago confirmado
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Repartidor / Entrega -->
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header"><i class="bi bi-truck me-2 text-warning"></i>Entrega y repartidor</div>
+        <div class="card-body">
+          <div th:if="${pedido.ID_REPARTIDOR == null}" class="text-center py-2">
+            <span class="badge badge-recibido fs-6">SIN ASIGNAR</span>
+            <p class="text-muted small mt-2 mb-1">Asigna un repartidor para continuar.</p>
+            <a class="btn btn-primary btn-sm mt-1" th:href="@{/admin/entregas/asignar}">
+              <i class="bi bi-person-check me-1"></i>Asignar repartidor
+            </a>
+          </div>
+          <table class="table table-sm table-borderless mb-0" th:unless="${pedido.ID_REPARTIDOR == null}">
+            <tr><td class="text-muted" style="width:90px;">Repartidor</td><td th:text="${pedido.NOMBRE_REPARTIDOR}"></td></tr>
+            <tr><td class="text-muted">Vehiculo</td><td th:text="${pedido.TIPO_VEHICULO}"></td></tr>
+            <tr><td class="text-muted">Estado</td>
+                <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(pedido.ESTADO_ENTREGA)}" th:text="${pedido.ESTADO_ENTREGA}"></span></td></tr>
+            <tr th:unless="${pedido.DIRECCION_DESTINO == null}">
+              <td class="text-muted">Direccion</td><td style="font-size:.85rem;" th:text="${pedido.DIRECCION_DESTINO}"></td></tr>
+            <tr th:unless="${pedido.ID_REPARTIDOR == null or pedido.FECHA_ENTREGA == null}">
+              <td class="text-muted">Entregado</td><td th:text="${#dates.format(pedido.FECHA_ENTREGA,'dd/MM/yyyy')}"></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Productos -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-box-seam me-2 text-primary"></i>Productos incluidos</div>
+    <div class="card-body p-0">
+      <div class="text-muted text-center py-3" th:if="${#lists.isEmpty(productos)}">Sin productos registrados.</div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(productos)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Producto</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="item : ${productos}">
+              <td th:text="${item.nombreProducto}"></td>
+              <td th:text="${item.cantidad}"></td>
+              <td th:text="${'$' + #numbers.formatDecimal(item.precioCaptura,1,'COMMA',2,'POINT')}"></td>
+              <td><strong th:text="${'$' + #numbers.formatDecimal(item.cantidad * item.precioCaptura,1,'COMMA',2,'POINT')}"></strong></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr style="background:#f8fafc;">
+              <td colspan="3" class="text-end fw-bold pe-3">Total</td>
+              <td><strong style="color:var(--brand); font-size:1.05rem;"
+                          th:text="${'$' + #numbers.formatDecimal(pedido.VALOR_TOTAL ?: 0,1,'COMMA',2,'POINT')}"></strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

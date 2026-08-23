@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/master :: layout(~{::title}, ~{::main})}">
+<head><title>Repartidores — SIGEDO Admin</title></head>
+<body>
+<main class="main-content">
+
+  <div class="page-hdr">
+    <h2><i class="bi bi-person-badge me-2 text-primary"></i>Gestion de Repartidores</h2>
+    <a class="btn btn-primary" th:href="@{/admin/repartidores/nuevo}">
+      <i class="bi bi-person-plus me-1"></i>Nuevo repartidor
+    </a>
+  </div>
+
+  <div class="alert alert-success" th:if="${param.ok}">
+    <i class="bi bi-check-circle me-1"></i>Operacion realizada correctamente.
+  </div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="text-center py-5 text-muted" th:if="${#lists.isEmpty(repartidores)}">
+        <i class="bi bi-person-x" style="font-size:2.5rem;"></i>
+        <p class="mt-2 mb-0">No hay repartidores registrados.</p>
+      </div>
+      <div class="table-responsive" th:unless="${#lists.isEmpty(repartidores)}">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>#</th><th>Nombre</th><th>Telefono</th><th>Vehiculo</th><th>Laboral</th><th>Operativo</th><th>Ingreso</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${repartidores}">
+              <td class="text-muted" th:text="${r.idRepartidor}"></td>
+              <td><strong th:text="${r.nombre}"></strong></td>
+              <td th:text="${r.telefono}"></td>
+              <td th:text="${r.tipoVehiculo}"></td>
+              <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(r.estadoLaboral)}" th:text="${r.estadoLaboral}"></span></td>
+              <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(r.estadoOperativo)}" th:text="${r.estadoOperativo}"></span></td>
+              <td th:text="${#temporals.format(r.fechaIngreso,'dd/MM/yyyy')}"></td>
+              <td>
+                <a class="btn btn-outline-secondary btn-sm"
+                   th:href="@{/admin/repartidores/{id}/editar(id=${r.idRepartidor})}">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

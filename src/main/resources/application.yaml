@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: sigedo
+
+  # ── Base de datos Oracle ────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
+    username: PROYECTO_DELIVERY
+    password: delivery2026
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      pool-name: SigedoPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ── Thymeleaf ───────────────────────────────────────────────────────────────
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    cache: false        # true en produccion
+
+  # ── Spring JDBC (sin JPA/Hibernate) ─────────────────────────────────────────
+  jdbc:
+    template:
+      fetch-size: 50
+      max-rows: 500
+
+# ── Servidor ────────────────────────────────────────────────────────────────
+server:
+  port: 8080
+  servlet:
+    context-path: /sigedo
+  error:
+    whitelabel:
+      enabled: false
+
+# ── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.sigedo: DEBUG
+    org.springframework.jdbc: DEBUG   # muestra SQL en consola
+
